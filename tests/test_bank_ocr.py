@@ -3,10 +3,12 @@ import unittest
 from pathlib import Path
 
 from bank_ocr import (
+    AccountResult,
     DIGIT_TO_GLYPH,
     checksum_valid,
     classify_account,
     decode_entry,
+    format_result,
     process_file,
     process_text,
     resolve_account,
@@ -114,6 +116,21 @@ class TestBankOcrEndToEnd(unittest.TestCase):
             src.write_text(text, encoding="utf-8")
             process_file(str(src), str(dst))
             self.assertEqual("123456789\n", dst.read_text(encoding="utf-8"))
+
+    def test_format_contract_for_all_status_types(self) -> None:
+        self.assertEqual("123456789", format_result(AccountResult("123456789")))
+        self.assertEqual("664371495 ERR", format_result(AccountResult("664371495", "ERR")))
+        self.assertEqual("86110??36 ILL", format_result(AccountResult("86110??36", "ILL")))
+        self.assertEqual(
+            "888888888 AMB ['888886888', '888888880']",
+            format_result(
+                AccountResult(
+                    "888888888",
+                    "AMB",
+                    ["888886888", "888888880"],
+                )
+            ),
+        )
 
 
 if __name__ == "__main__":
